@@ -1,91 +1,243 @@
-# How I Secured My AWS Account
+# 🔐 How I Secured My AWS Account
 
-## Overview
+## 📌 Overview
 
-As part of my AWS learning and internship practice, I implemented several basic security and cost-control measures to secure my AWS account and follow the principle of least privilege.
+As part of my AWS internship practice, I implemented basic security, access-control, and cost-monitoring measures to secure my AWS account.
 
-## 1. Enabled MFA for the Root User
+This hands-on work helped me understand IAM, MFA, least privilege, AWS Budgets, IAM troubleshooting, and AWS CLI.
 
-I enabled Multi-Factor Authentication (MFA) for the AWS root user.
+---
 
-MFA provides an additional authentication factor along with the account password.
+## 1. 🔑 Enabled MFA for the Root User
 
-This helps protect the root account from unauthorized access.
+I enabled **Multi-Factor Authentication (MFA)** for the AWS root user.
 
-## 2. Created an IAM Admin User
+MFA adds an additional authentication factor along with the account password and helps protect the root account from unauthorized access.
+
+**Security measure:**
+
+- Root user MFA → ✅ Enabled
+
+---
+
+## 2. 👤 Created an IAM Administrator User
 
 Instead of using the root account for regular AWS tasks, I created an IAM user named:
 
-`cloud-admin`
+cloud-admin
 
-The user was added to the:
+I created an IAM group:
 
-`AWS-Admins`
-
-group.
-
-The group has the `AdministratorAccess` policy attached.
-
-I also enabled MFA for the `cloud-admin` user.
-
-## 3. Applied the Principle of Least Privilege
-
-I created a separate IAM user:
-
-`s3-readonly`
+AWS-Admins
 
 and attached:
 
-`AmazonS3ReadOnlyAccess`
+AdministratorAccess
 
-This user was able to view S3 resources but could not launch EC2 instances.
+to the group.
 
-This demonstrated the principle of least privilege, where users receive only the permissions required for their tasks.
+I also enabled MFA for the cloud-admin IAM user.
 
-## 4. Troubleshot an IAM Access Denied Error
+Configuration
+Component	Configuration
+IAM User	cloud-admin
+IAM Group	AWS-Admins
+Permission	AdministratorAccess
+MFA	Enabled
 
-I intentionally attempted to create an S3 bucket using the `s3-readonly` user.
+This allows me to perform regular AWS administration without using the root account.
 
-The operation failed because the user did not have:
+3. 🛡️ Applied the Principle of Least Privilege
 
-`s3:CreateBucket`
+I created a separate IAM user:
 
-permission.
+s3-readonly
 
-I identified the missing permission from the AWS error message and added a specific inline policy allowing:
+and attached the AWS managed policy:
 
-`s3:CreateBucket`
+AmazonS3ReadOnlyAccess
+
+The purpose was to provide the user with S3 read permissions without granting general AWS administrative permissions.
+
+Access Testing
+Action	Result
+View S3 resources	✅ Allowed
+Read S3 resources	✅ Allowed
+Launch EC2	❌ Denied
+
+This demonstrated the Principle of Least Privilege, where an identity should receive only the permissions required for its intended task.
+
+4. 🚨 Troubleshot an IAM Access Denied Error
+
+I intentionally attempted to create an S3 bucket using the s3-readonly IAM user.
+
+The operation failed with an Access Denied error.
+
+AWS identified the missing permission as:
+
+s3:CreateBucket
+Troubleshooting Process
+Access Denied
+      ↓
+Read the AWS error message
+      ↓
+Identify the missing permission
+      ↓
+Add the required permission
+      ↓
+Retry the operation
+      ↓
+Bucket successfully created
+
+I added a specific inline policy allowing:
+
+s3:CreateBucket
 
 After updating the policy, I successfully created a test S3 bucket.
 
 I then deleted the test bucket after completing the exercise.
 
-## 5. Configured an AWS Budget
+Additional IAM Error
 
-I created a monthly AWS budget of:
+During the bucket creation process, AWS also reported that the user did not have:
 
-`$5`
+s3:PutEncryptionConfiguration
 
-with alerts at:
+permission for applying default encryption.
 
-- 80% of the budget
-- 100% of the budget
+This helped me understand that AWS may report additional missing permissions as the requested operation progresses.
 
-This helps monitor AWS spending and provides an early warning when costs increase.
+5. 💰 Configured an AWS Budget
 
-## 6. Reviewed AWS Costs
+I created a monthly AWS budget to monitor account spending.
 
-I explored AWS Cost Explorer and the Billing dashboard to understand AWS service costs.
+Budget Configuration
+Setting	Value
+Budget Name	Day1-Cloud-Budget
+Budget Period	Monthly
+Budget Amount	$5.00
+Alert 1	80% Actual Cost
+Alert 2	100% Actual Cost
 
-I also reviewed AWS Credits and learned that Cost Explorer usage/cost information can differ from the final amount due because credits and other billing adjustments can apply.
+The budget alerts help monitor AWS spending and provide an early warning when usage approaches the configured budget.
 
-## 7. Configured AWS CLI
+Note: An AWS Budget alert is a monitoring mechanism and does not automatically stop AWS resources.
 
-I installed and configured the AWS CLI on Windows.
+6. 📊 Reviewed AWS Pricing and Costs
 
-I authenticated the CLI using the `cloud-admin` IAM user's credentials.
+I explored the AWS Billing dashboard and Cost Explorer to understand AWS service costs.
 
-I verified the identity using:
+I learned that AWS costs can be associated with services such as:
 
-```bash
+Amazon EC2
+Amazon EBS
+Amazon RDS
+Amazon S3
+Amazon VPC
+AWS KMS
+NAT Gateway
+Public IPv4 addresses
+
+I also reviewed AWS Credits and learned that the amount shown in Cost Explorer can differ from the final amount due because eligible AWS credits and other billing adjustments may apply.
+
+During my September billing review, the final amount due was:
+
+$0.00
+7. 🖥️ Configured and Used AWS CLI
+
+I verified that the AWS Command Line Interface (AWS CLI) was installed on Windows.
+
+I configured the AWS CLI using the cloud-admin IAM user's credentials.
+
+Verify AWS CLI Installation
+aws --version
+Configure AWS CLI
+aws configure
+
+I configured:
+
+Default Region: us-east-1
+Default Output Format: json
+Verify AWS Identity
+
+I used:
+
 aws sts get-caller-identity
+
+This confirmed that the AWS CLI was authenticated as the:
+
+cloud-admin
+
+IAM user.
+
+List S3 Buckets
+
+I used:
+
+aws s3 ls
+
+The command successfully displayed my S3 bucket:
+
+day-6-demo-bucket
+8. 🔒 Security Practices Learned
+
+Through these hands-on exercises, I learned to:
+
+Enable MFA for important AWS identities.
+Avoid using the root account for regular AWS administration.
+Use IAM users and groups to manage access.
+Apply the Principle of Least Privilege.
+Use IAM policies to control AWS permissions.
+Read and troubleshoot IAM Access Denied errors.
+Grant specific permissions instead of unnecessarily granting broad permissions.
+Monitor AWS costs using Budgets and Cost Explorer.
+Understand the role of AWS Credits in billing.
+Use AWS CLI to interact with AWS services.
+Remove temporary resources after completing hands-on exercises.
+Never expose AWS credentials, secret keys, or MFA codes.
+9. 🧩 AWS Account Security Overview
+
+My AWS learning environment can be summarized as:
+
+AWS Account
+│
+├── Root User
+│   └── MFA Enabled
+│
+├── IAM User: cloud-admin
+│   ├── MFA Enabled
+│   └── Group: AWS-Admins
+│       └── AdministratorAccess
+│
+├── IAM User: s3-readonly
+│   ├── AmazonS3ReadOnlyAccess
+│   └── Day5-AllowCreateBucket
+│
+├── AWS Budget
+│   └── $5 Monthly Budget
+│
+└── AWS CLI
+    └── Configured and Verified
+
+Note: The s3-readonly user was initially configured for S3 read-only access. During the Day 5 troubleshooting exercise, the s3:CreateBucket permission was added temporarily to demonstrate IAM troubleshooting.
+
+🎯 Conclusion
+
+Through this AWS internship practice, I gained hands-on experience securing and managing an AWS account using:
+
+IAM
+MFA
+IAM Policies
+Principle of Least Privilege
+AWS Budgets
+Cost Explorer
+AWS Credits
+IAM Troubleshooting
+AWS CLI
+Amazon S3
+
+These exercises helped me understand how AWS identity, permissions, security, and cost management work together in a practical environment.
+
+📚 Skills Practiced
+
+AWS IAM MFA Least Privilege S3 EC2 AWS CLI AWS Budgets Cost Explorer AWS Security IAM Troubleshooting
