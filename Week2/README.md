@@ -1,252 +1,213 @@
-# Week 2 - Linux Administration and Troubleshooting
+# Week 2 – Linux Administration and Troubleshooting
 
-## Overview
+Hands-on practice with Linux administration on an **Amazon Linux EC2 instance**: files, permissions, processes, services, logs, Bash scripting, users, groups, sudo, cron, and SSH key-based authentication.
 
-During Week 2, I learned the basics of Linux administration and practiced working with files, permissions, processes, services, logs, Bash scripting, users, groups, sudo, cron, and SSH key-based authentication.
+## Table of Contents
 
-The hands-on practice was done on an Amazon Linux EC2 instance.
+- [Overview](#overview)
+- [Day 1 – Filesystem and Permissions](#day-1--filesystem-and-permissions)
+- [Day 2 – File Operations, Grep, Redirection and Find](#day-2--file-operations-grep-redirection-and-find)
+- [Day 3 – Processes, systemd, Services and Cron](#day-3--processes-systemd-services-and-cron)
+- [Day 4 – Bash Scripting](#day-4--bash-scripting)
+- [Day 5 – Service Troubleshooting](#day-5--service-troubleshooting)
+- [Day 6 – Users, Groups, Sudo and SSH Keys](#day-6--users-groups-sudo-and-ssh-keys)
+- [Command Cheat Sheet](#command-cheat-sheet)
+- [Week 2 Outcome](#week-2-outcome)
 
 ---
 
-## Day 1 - Linux Filesystem and File Permissions
+## Overview
 
-### Topics Learned
+| Item | Details |
+|------|---------|
+| Environment | Amazon Linux EC2 instance |
+| Access | SSH from Windows (PowerShell) |
+| Focus | Linux administration and troubleshooting |
 
-- Linux filesystem
-- `pwd`
-- `ls`
-- `cd`
-- File permissions
-- `chmod`
-- Owner, group, and others
-- Read, write, and execute permissions
+---
+
+## Day 1 – Filesystem and Permissions
+
+**Topics:** Linux filesystem, `pwd`, `ls`, `cd`, file permissions, `chmod`, owner/group/others, read/write/execute.
 
 ### Hands-on
 
-I launched an Amazon Linux EC2 instance and connected to it using SSH.
+Launched an Amazon Linux EC2 instance and connected via SSH, then explored the filesystem:
 
-Explored the Linux filesystem:
-
-
+```bash
 pwd
 ls
 cd /
 ls
 cd ~
+```
 
-Created a test file:
+Created a test file and checked its permissions:
 
+```bash
 touch test.txt
-
-Checked the file permissions:
-
 ls -l test.txt
+```
 
-Changed file permissions:
+Changed permissions:
 
-chmod u-w test.txt
-chmod u+w test.txt
-What I Learned
+```bash
+chmod u-w test.txt   # remove write permission for the owner
+chmod u+w test.txt   # add it back
+```
+
+### What I Learned
 
 Linux uses permissions to control who can read, write, or execute a file.
 
-The three permission groups are:
+| Permission group | Meaning |
+|------------------|---------|
+| Owner | The user who owns the file |
+| Group | Users in the file's group |
+| Others | Everyone else |
 
-Owner
-Group
-Others
+| Symbol | Permission |
+|--------|------------|
+| `r` | Read |
+| `w` | Write |
+| `x` | Execute |
 
-The main permissions are:
+---
 
-r = read
-w = write
-x = execute
-Day 2 - File Operations, Grep, Redirection and Find
-Topics Learned
-cp
-mv
-rm
-cat
-grep
-find
-Output redirection
-Pipes
-Hands-on
+## Day 2 – File Operations, Grep, Redirection and Find
 
-Created a practice directory:
+**Topics:** `cp`, `mv`, `rm`, `cat`, `grep`, `find`, output redirection, pipes.
 
+### Hands-on
+
+Set up a practice directory and files:
+
+```bash
 mkdir day2-practice
 cd day2-practice
-
-Created files:
-
 touch app.log notes.txt backup.txt
+```
 
-Copied a file:
+Copy, move, and rename:
 
+```bash
 cp notes.txt notes-copy.txt
-
-Moved and renamed a file:
-
 mv backup.txt backup-old.txt
+```
 
-Used output redirection:
+Output redirection:
 
-echo "First Line" > notes.txt
-echo "Second Line" >> notes.txt
-
-Displayed the file:
-
+```bash
+echo "First Line" > notes.txt     # overwrite
+echo "Second Line" >> notes.txt   # append
 cat notes.txt
+```
 
 Created a sample log file:
 
+```bash
 echo "INFO Application started" > app.log
 echo "INFO User login successful" >> app.log
 echo "WARNING Disk usage is high" >> app.log
 echo "ERROR Database connection failed" >> app.log
 echo "INFO Application restarted" >> app.log
 echo "ERROR Database connection failed" >> app.log
+```
 
-Searched for errors:
+Searching the log:
 
-grep "ERROR" app.log
+```bash
+grep "ERROR" app.log              # find errors
+grep -n "ERROR" app.log           # show line numbers
+grep -i "error" app.log           # case-insensitive
+grep "ERROR" app.log > errors.log # save matches to a file
+grep "ERROR" app.log | wc -l      # count matches using a pipe
+```
 
-Displayed matching line numbers:
+Finding files:
 
-grep -n "ERROR" app.log
-
-Searched without considering uppercase/lowercase:
-
-grep -i "error" app.log
-
-Redirected matching errors into another file:
-
-grep "ERROR" app.log > errors.log
-
-Counted matching lines using a pipe:
-
-grep "ERROR" app.log | wc -l
-
-Used find:
-
+```bash
 find . -name "app.log"
 find . -name "*.log"
-What I Learned
+```
 
-I learned how to work with files and search through log files using Linux commands.
+### What I Learned
 
-I also learned how > overwrites a file, >> appends to a file, and | passes the output of one command to another command.
+- `>` overwrites a file
+- `>>` appends to a file
+- `|` passes the output of one command to another
 
-Day 3 - Processes, systemd, Services and Cron
-Topics Learned
-Linux processes
-PID
-ps
-systemd
-systemctl
-Services
-Nginx
-Cron
-crond
-Processes
+---
 
-Checked running processes:
+## Day 3 – Processes, systemd, Services and Cron
 
-ps
+**Topics:** processes, PID, `ps`, systemd, `systemctl`, Nginx, cron, `crond`.
 
-Checked detailed processes:
+### Processes
 
-ps aux
+```bash
+ps                              # basic process list
+ps aux                          # detailed process list
+ps -p 1 -o pid,comm,args        # inspect PID 1
+```
 
-Checked the PID 1 process:
+PID 1 was `systemd`.
 
-ps -p 1 -o pid,comm,args
+### Nginx
 
-The PID 1 process was systemd.
-
-Nginx
-
-Installed Nginx:
-
+```bash
 sudo dnf install nginx -y
-
-Checked Nginx status:
-
 sudo systemctl status nginx
-
-Started Nginx:
-
 sudo systemctl start nginx
-
-Stopped Nginx:
-
 sudo systemctl stop nginx
-
-Started Nginx again:
-
 sudo systemctl start nginx
-Cron
+```
 
-Installed Cron:
+### Cron
 
+```bash
 sudo dnf install cronie -y
-
-Started the Cron service:
-
 sudo systemctl start crond
-
-Checked the service:
-
 sudo systemctl status crond
-
-Created a cron job:
-
 crontab -e
+```
 
-Added:
+Added this cron job (runs every minute):
 
+```cron
 * * * * * date >> /home/ec2-user/cron-test.log
+```
 
-Checked the cron job:
+Verified it:
 
+```bash
 crontab -l
-
-Checked the generated log:
-
 cat /home/ec2-user/cron-test.log
-What I Learned
+```
 
-I learned that a process is a running instance of a program and each process has a PID.
+### What I Learned
 
-I learned that systemd is the main system and service manager and systemctl can be used to start, stop, restart, and check services.
+- A **process** is a running instance of a program, and each has a **PID**.
+- **systemd** is the main system and service manager; `systemctl` starts, stops, restarts, and checks services.
+- **Cron** runs commands automatically on a schedule.
 
-I also learned how Cron can automatically execute commands on a schedule.
+---
 
-Day 4 - Bash Scripting
-Topics Learned
-Bash scripts
-Variables
-Conditions
-Command substitution
-Disk usage
-Memory usage
-Hands-on
+## Day 4 – Bash Scripting
 
-Created the script:
+**Topics:** Bash scripts, variables, conditions, command substitution, disk usage, memory usage.
 
-/home/ec2-user/day4-scripting/system-check.sh
+### Hands-on
 
-The script checks disk and memory usage and displays a warning when usage reaches 80% or higher.
+Created `/home/ec2-user/day4-scripting/system-check.sh`, which checks disk and memory usage and prints a warning when usage reaches **80% or higher**.
 
-Final Script
+```bash
 #!/bin/bash
 
 echo "System Check"
 echo "------------"
 
 name="Linux"
-
 echo "Operating System: $name"
 
 echo ""
@@ -272,237 +233,174 @@ if [ "$memory_usage" -ge 80 ]; then
 else
     echo "Memory usage is normal."
 fi
+```
 
-Made the script executable:
+Make it executable and run it:
 
+```bash
 chmod +x system-check.sh
-
-Ran the script:
-
 ./system-check.sh
-What I Learned
+```
 
-I learned how to create a Bash script using variables, commands, command substitution, and if conditions.
+### What I Learned
 
-The script can check system resource usage and display a warning when usage is high.
+How to write a Bash script using variables, commands, command substitution, and `if` conditions to monitor system resources.
 
-Day 5 - Service Troubleshooting
-Topics Learned
-systemctl status
-journalctl
-Service troubleshooting
-Nginx logs
-Hands-on
+---
 
-Started Nginx:
+## Day 5 – Service Troubleshooting
 
+**Topics:** `systemctl status`, `journalctl`, service troubleshooting, Nginx logs.
+
+### Hands-on
+
+```bash
 sudo systemctl start nginx
-
-Checked its status:
-
 sudo systemctl status nginx
 
-Intentionally stopped Nginx:
-
+# Intentionally break it
 sudo systemctl stop nginx
+sudo systemctl status nginx        # shows: inactive
 
-Checked the service status:
+# Investigate
+sudo journalctl -u nginx           # all logs for the service
+sudo journalctl -u nginx -n 10     # latest 10 entries
 
-sudo systemctl status nginx
-
-The service showed that Nginx was inactive.
-
-Checked the Nginx logs:
-
-sudo journalctl -u nginx
-
-Checked the latest log entries:
-
-sudo journalctl -u nginx -n 10
-
-Started Nginx again:
-
+# Fix it
 sudo systemctl start nginx
-
-Verified the service:
-
 sudo systemctl status nginx
-What I Learned
+```
 
-I learned how to troubleshoot a Linux service by checking its status and logs.
+### What I Learned
 
-I intentionally stopped Nginx, used systemctl and journalctl to investigate what happened, and then started the service again.
+How to troubleshoot a Linux service: check its status with `systemctl`, read its logs with `journalctl`, then fix and verify.
 
-Day 6 - Users, Groups, Sudo and SSH Key Management
-Topics Learned
-Linux users
-Linux groups
-wheel group
-sudo
-SSH keys
-authorized_keys
-Key-based SSH authentication
-Hands-on
+---
 
-Checked the current user:
+## Day 6 – Users, Groups, Sudo and SSH Keys
 
+**Topics:** Linux users and groups, `wheel` group, `sudo`, SSH keys, `authorized_keys`, key-based authentication.
+
+### Create a user with sudo access
+
+```bash
 whoami
-
-Checked user and group information:
-
 id
-
-Created a new Linux user:
-
 sudo useradd devuser
-
-Added the user to the wheel group:
-
 sudo usermod -aG wheel devuser
-
-Checked the user:
-
 id devuser
-
-Checked sudo permissions:
-
 sudo -l -U devuser
+```
 
-Created the SSH directory:
+### Set up SSH key authentication
 
+On the server:
+
+```bash
 sudo mkdir -p /home/devuser/.ssh
-
-Set the correct directory permission:
-
 sudo chmod 700 /home/devuser/.ssh
-
-Created the authorized_keys file:
-
 sudo touch /home/devuser/.ssh/authorized_keys
-
-Set the correct permission:
-
 sudo chmod 600 /home/devuser/.ssh/authorized_keys
-
-Set ownership:
-
 sudo chown -R devuser:devuser /home/devuser/.ssh
+```
 
-Created an Ed25519 SSH key on Windows:
+On Windows (PowerShell), generate an Ed25519 key:
 
+```powershell
 ssh-keygen -t ed25519 -f "$env:USERPROFILE\.ssh\devuser_key"
+```
 
-The public key was added to:
+Add the **public key** (`devuser_key.pub`) to `/home/devuser/.ssh/authorized_keys`, then connect:
 
-/home/devuser/.ssh/authorized_keys
+```powershell
+ssh -i "$env:USERPROFILE\.ssh\devuser_key" devuser@<EC2_PUBLIC_DNS>
+```
 
-Connected to the EC2 instance using the new key:
+Verify:
 
-ssh -i "$env:USERPROFILE\.ssh\devuser_key" devuser@YOUR_EC2_DNS
-
-Verified the user:
-
+```bash
 whoami
+# devuser
+```
 
-The result was:
+### ⚠️ Security Note
 
-devuser
-Important Security Note
+- **Never share or upload your private key** (for example, to GitHub).
+- Only the **public key** (`.pub`) goes into `authorized_keys`.
+- Consider adding key patterns (e.g. `*.pem`, `*_key`) to `.gitignore`.
 
-The SSH private key must never be shared publicly or uploaded to GitHub.
+### Linux User vs AWS IAM User
 
-Only the public key should be placed in authorized_keys.
+`devuser` is a **Linux user inside the EC2 server**. It is **not** an AWS IAM user.
 
-Linux User vs AWS IAM User
-
-devuser is a Linux user inside the EC2 server.
-
-It is not an AWS IAM user.
-
+```
 AWS Account
 │
-├── IAM User
-│   └── cloud-admin
-│       └── AWS permissions
+├── IAM User: cloud-admin
+│   └── AWS permissions
 │
-├── IAM User
-│   └── s3-readonly
-│       └── AWS permissions
+├── IAM User: s3-readonly
+│   └── AWS permissions
 │
 └── EC2 Instance
     │
-    ├── Linux User
-    │   └── ec2-user
+    ├── Linux User: ec2-user
     │
-    └── Linux User
-        └── devuser
-            ├── SSH key login
-            └── wheel → sudo
-What I Learned
+    └── Linux User: devuser
+        ├── SSH key login
+        └── wheel group → sudo
+```
 
-I learned how Linux users and groups work and how the wheel group provides sudo access.
+### What I Learned
 
-I also learned how to configure SSH key-based authentication for a non-root Linux user.
+How Linux users and groups work, how the `wheel` group grants sudo access, and how to configure SSH key-based authentication for a non-root user.
 
-Final Bash Script
+---
 
-The final system-check script is:
+## Command Cheat Sheet
 
-/home/ec2-user/day4-scripting/system-check.sh
+| Command | Purpose |
+|---------|---------|
+| `pwd` | Show current directory |
+| `ls` | List files and directories |
+| `cd` | Change directory |
+| `mkdir` | Create a directory |
+| `touch` | Create a file |
+| `cp` | Copy files |
+| `mv` | Move or rename files |
+| `rm` | Remove files |
+| `cat` | Display file contents |
+| `grep` | Search text |
+| `find` | Find files |
+| `ps` | View running processes |
+| `systemctl` | Manage services |
+| `journalctl` | View service/system logs |
+| `chmod` | Change file permissions |
+| `chown` | Change file ownership |
+| `sudo` | Run commands with elevated privileges |
+| `useradd` | Create a Linux user |
+| `usermod` | Modify a Linux user |
+| `id` | Display user and group information |
+| `crontab` | Manage scheduled cron jobs |
+| `ssh` | Connect to a remote server |
 
-Run it using:
+---
 
-cd ~/day4-scripting
-./system-check.sh
+## Week 2 Outcome
 
-The script checks:
+By the end of Week 2, I practiced basic Linux administration on an AWS EC2 instance. I can now:
 
-Operating system
-Disk usage
-Memory usage
-Disk usage warning
-Memory usage warning
-Important Linux Commands Learned
-Command	Purpose
-pwd	Show current directory
-ls	List files and directories
-cd	Change directory
-mkdir	Create a directory
-touch	Create a file
-cp	Copy files
-mv	Move or rename files
-rm	Remove files
-cat	Display file contents
-grep	Search text
-find	Find files
-ps	View running processes
-systemctl	Manage services
-journalctl	View service/system logs
-chmod	Change file permissions
-chown	Change file ownership
-sudo	Run commands with elevated privileges
-useradd	Create a Linux user
-usermod	Modify a Linux user
-id	Display user and group information
-crontab	Manage scheduled cron jobs
-ssh	Connect to a remote server
-Week 2 Final Outcome
-
-By the end of Week 2, I practiced basic Linux administration on an AWS EC2 instance.
-
-I learned how to:
-
-Navigate the Linux filesystem
-Understand Linux file permissions
-Create, copy, move, and remove files
-Search files and logs using grep and find
-Use redirection and pipes
-Understand Linux processes and PIDs
-Manage services using systemctl
-Install and manage Nginx
-Create and manage Cron jobs
-Write a Bash system-check script
-Troubleshoot services using journalctl
-Create Linux users and groups
-Configure sudo access
-Configure SSH key-based authentication
+- [x] Navigate the Linux filesystem
+- [x] Understand and change file permissions
+- [x] Create, copy, move, and remove files
+- [x] Search files and logs with `grep` and `find`
+- [x] Use redirection and pipes
+- [x] Understand processes and PIDs
+- [x] Manage services with `systemctl`
+- [x] Install and manage Nginx
+- [x] Create and manage cron jobs
+- [x] Write a Bash system-check script
+- [x] Troubleshoot services with `journalctl`
+- [x] Create Linux users and groups
+- [x] Configure sudo access
+- [x] Configure SSH key-based authentication
