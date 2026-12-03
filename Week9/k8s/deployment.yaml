@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: week9-k8s-deployment
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: week9-k8s-app
+  template:
+    metadata:
+      labels:
+        app: week9-k8s-app
+    spec:
+      containers:
+        - name: week9-k8s-container
+          image: week9-k8s-app:v2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: week9-k8s-config

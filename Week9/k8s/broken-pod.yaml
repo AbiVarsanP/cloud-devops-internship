@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: week9-broken-pod
+spec:
+  containers:
+    - name: broken-container
+      image: python:3.12-slim
+      command: ["python", "-c", "print('Kubernetes pod fixed successfully!')"]
